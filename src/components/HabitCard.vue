@@ -22,7 +22,7 @@ const emit = defineEmits(['toggle', 'remove'])
     </button>
 
     <span class="emoji">{{ habit.emoji }}</span>
-    <span class="name">{{ habit.name }}</span>
+    <RouterLink :to="`/habits/${habit.id}`" class="name">{{ habit.name }}</RouterLink>
 
     <button v-if="showDelete" class="remove" type="button" @click="emit('remove', habit.id)">
       Delete
@@ -71,7 +71,13 @@ const emit = defineEmits(['toggle', 'remove'])
 .name {
   flex: 1;
   font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.name:hover {
+  color: var(--accent-dark);
 }
 
 .done .name {

@@ -1,16 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { getDateString } from '@/utils/dates'
 
 const STORAGE_KEY = 'habitflow-habits'
-
-// Today's date as text in the local time zone, e.g. "2026-11-14"
-function getTodayString() {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
 
 // Read saved habits from the browser (or start with an empty list)
 function loadHabits() {
@@ -23,21 +15,52 @@ function loadHabits() {
 }
 
 export const useHabitsStore = defineStore('habits', () => {
-  // state: every habit is { id, name, emoji, completedDates: ["2026-11-14", ...] }
+  // state: every habit is { id, name, emoji, completedDates: ["2026-12-02", ...] }
   const habits = ref(loadHabits())
 
   // getters
   const totalHabits = computed(() => habits.value.length)
 
   const doneTodayCount = computed(
-    () => habits.value.filter((habit) => habit.completedDates.includes(getTodayString())).length,
+    () => habits.value.filter((habit) => habit.completedDates.includes(getDateString())).length,
   )
 
-  // actions
+  // percent of habits done today (0 when there are no habits)
+  const todayPercent = computed(() => {
+    if (totalHabits.value === 0) return 0
+    return Math.round((doneTodayCount.value / totalHabits.value) * 100)
+  })
+
+  // how many times in total any habit was marked as done
+  const totalCompletions = computed(() =>
+    habits.value.reduce((sum, habit) => sum + habit.completedDates.length, 0),
+  )
+
+  // helper functions
   function isDoneToday(habit) {
-    return habit.completedDates.includes(getTodayString())
+    return habit.completedDates.includes(getDateString())
   }
 
+  function getHabitById(id) {
+    return habits.value.find((habit) => habit.id === id)
+  }
+
+  // number of days in a row (today counts, or yesterday if today is not done yet)
+  function getStreak(habit) {
+    const day = new Date()
+    if (!habit.completedDates.includes(getDateString(day))) {
+      day.setDate(day.getDate() - 1)
+    }
+
+    let streak = 0
+    while (habit.completedDates.includes(getDateString(day))) {
+      streak++
+      day.setDate(day.getDate() - 1)
+    }
+    return streak
+  }
+
+  // actions
   function addHabit(name, emoji) {
     habits.value.push({
       id: Date.now(),
@@ -52,10 +75,10 @@ export const useHabitsStore = defineStore('habits', () => {
   }
 
   function toggleToday(id) {
-    const habit = habits.value.find((item) => item.id === id)
+    const habit = getHabitById(id)
     if (!habit) return
 
-    const today = getTodayString()
+    const today = getDateString()
     if (habit.completedDates.includes(today)) {
       habit.completedDates = habit.completedDates.filter((date) => date !== today)
     } else {
@@ -72,5 +95,17 @@ export const useHabitsStore = defineStore('habits', () => {
     { deep: true },
   )
 
-  return { habits, totalHabits, doneTodayCount, isDoneToday, addHabit, removeHabit, toggleToday }
+  return {
+    habits,
+    totalHabits,
+    doneTodayCount,
+    todayPercent,
+    totalCompletions,
+    isDoneToday,
+    getHabitById,
+    getStreak,
+    addHabit,
+    removeHabit,
+    toggleToday,
+  }
 })

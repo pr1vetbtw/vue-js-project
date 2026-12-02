@@ -5,6 +5,7 @@
       <nav class="links">
         <RouterLink to="/">Today</RouterLink>
         <RouterLink to="/habits">Habits</RouterLink>
+        <RouterLink to="/stats">Stats</RouterLink>
         <RouterLink to="/about">About</RouterLink>
       </nav>
     </div>

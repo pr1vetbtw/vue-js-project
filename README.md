@@ -19,6 +19,6 @@ npm run build
 ## Progress
 
 - [x] Stage 1: project setup, router, Pinia store, habit list, add/delete, localStorage
-- [ ] Stage 2: habit detail page, week strip, confirm-delete modal
-- [ ] Stage 3: statistics page
+- [x] Stage 2: habit detail page, week strip, confirm-delete modal
+- [x] Stage 3: statistics page
 - [ ] Stage 4: polish, console check, deploy to GitHub Pages
